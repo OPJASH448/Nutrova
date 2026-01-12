@@ -1,0 +1,88 @@
+<div class="page">
+  <div class="card">
+    <div class="header">
+      <h1>Complete your profile</h1>
+      <p>
+        Tell us a bit about you. We’ll use this to personalize your goals.
+        Once saved, we won’t ask again.
+      </p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form">
+      <div class="grid">
+        <div class="field">
+          <label for="currentWeightKg">Current weight (kg)</label>
+          <input
+            id="currentWeightKg"
+            type="number"
+            inputmode="decimal"
+            formControlName="currentWeightKg"
+            placeholder="e.g. 72"
+          />
+          <div class="hint" *ngIf="form.get('currentWeightKg')?.touched && form.get('currentWeightKg')?.invalid">
+            Please enter a valid current weight.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="goalWeightKg">Goal weight (kg)</label>
+          <input
+            id="goalWeightKg"
+            type="number"
+            inputmode="decimal"
+            formControlName="goalWeightKg"
+            placeholder="e.g. 65"
+          />
+          <div class="hint" *ngIf="form.get('goalWeightKg')?.touched && form.get('goalWeightKg')?.invalid">
+            Please enter a valid goal weight.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="heightCm">Height (cm)</label>
+          <input
+            id="heightCm"
+            type="number"
+            inputmode="numeric"
+            formControlName="heightCm"
+            placeholder="e.g. 175"
+          />
+          <div class="hint" *ngIf="form.get('heightCm')?.touched && form.get('heightCm')?.invalid">
+            Height should be between 50 and 250 cm.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="age">Age</label>
+          <input
+            id="age"
+            type="number"
+            inputmode="numeric"
+            formControlName="age"
+            placeholder="e.g. 22"
+          />
+          <div class="hint" *ngIf="form.get('age')?.touched && form.get('age')?.invalid">
+            Age should be between 5 and 120.
+          </div>
+        </div>
+
+        <div class="field full">
+          <label for="sex">Sex</label>
+          <select id="sex" formControlName="sex">
+            <option [ngValue]="null" disabled>Select</option>
+            <option *ngFor="let opt of sexOptions" [value]="opt.value">{{ opt.label }}</option>
+          </select>
+          <div class="hint" *ngIf="form.get('sex')?.touched && form.get('sex')?.invalid">
+            Please select an option.
+          </div>
+        </div>
+      </div>
+
+      <div class="error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <button class="primary" type="submit" [disabled]="loading">
+        {{ loading ? 'Saving…' : 'Save & Continue' }}
+      </button>
+    </form>
+  </div>
+</div>
