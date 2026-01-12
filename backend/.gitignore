@@ -31,3 +31,22 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Secrets / local overrides ###
+.env
+.env.*
+application-local.properties
+application-local.yml
+application-local.yaml
+
+### Runtime (generated when starting the app) ###
+logs/
+*.log
+*.pid
+*.hprof
+hs_err_pid*
+replay_pid*
+
+### OS ###
+.DS_Store
+Thumbs.db
