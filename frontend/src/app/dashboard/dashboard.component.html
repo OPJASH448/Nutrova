@@ -133,6 +133,65 @@
             </div>
           </div>
         </div>
+
+        <!-- Nutrition Plan Section -->
+        <div class="mt-8 border-t border-gray-200 pt-8">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-2xl font-bold text-gray-900">Your Nutrition Plan</h2>
+            <button
+              (click)="generatePlan()"
+              [disabled]="planLoading"
+              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {{ planLoading ? 'Generating…' : 'Regenerate' }}
+            </button>
+          </div>
+
+          <div *ngIf="planError" class="bg-red-50 border border-red-200 text-red-700 rounded-lg p-4 mb-4">
+            {{ planError }}
+          </div>
+
+          <div *ngIf="nutritionPlan?.targets" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-lg border border-gray-200 p-6">
+              <p class="text-sm font-medium text-gray-600">Daily Calories</p>
+              <p class="text-3xl font-bold text-gray-900">{{ nutritionPlan.targets.daily_calories_kcal }} kcal</p>
+            </div>
+            <div class="bg-white rounded-lg border border-gray-200 p-6">
+              <p class="text-sm font-medium text-gray-600">Water</p>
+              <p class="text-3xl font-bold text-gray-900">{{ nutritionPlan.targets.water_liters_per_day }} L</p>
+            </div>
+            <div class="bg-white rounded-lg border border-gray-200 p-6">
+              <p class="text-sm font-medium text-gray-600">Protein</p>
+              <p class="text-3xl font-bold text-gray-900">{{ nutritionPlan.targets.protein_g }} g</p>
+            </div>
+          </div>
+
+          <div *ngIf="nutritionPlan?.targets" class="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="bg-gray-50 rounded-lg border border-gray-200 p-4">
+              <p class="text-sm font-medium text-gray-600">Carbs</p>
+              <p class="text-xl font-bold text-gray-900">{{ nutritionPlan.targets.carbs_g }} g</p>
+            </div>
+            <div class="bg-gray-50 rounded-lg border border-gray-200 p-4">
+              <p class="text-sm font-medium text-gray-600">Total Fat</p>
+              <p class="text-xl font-bold text-gray-900">{{ nutritionPlan.targets.total_fat_g }} g</p>
+            </div>
+            <div class="bg-gray-50 rounded-lg border border-gray-200 p-4">
+              <p class="text-sm font-medium text-gray-600">Sat Fat (max)</p>
+              <p class="text-xl font-bold text-gray-900">{{ nutritionPlan.targets.saturated_fat_g_max }} g</p>
+            </div>
+            <div class="bg-gray-50 rounded-lg border border-gray-200 p-4">
+              <p class="text-sm font-medium text-gray-600">Fiber</p>
+              <p class="text-xl font-bold text-gray-900">{{ nutritionPlan.targets.fiber_g }} g</p>
+            </div>
+          </div>
+
+          <div *ngIf="nutritionPlan" class="mt-6">
+            <details class="bg-white border border-gray-200 rounded-lg p-4">
+              <summary class="cursor-pointer font-semibold text-gray-900">View full JSON</summary>
+              <pre class="mt-3 text-xs overflow-auto">{{ nutritionPlan | json }}</pre>
+            </details>
+          </div>
+        </div>
       </div>
     </div>
   </main>

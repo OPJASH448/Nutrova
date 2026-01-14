@@ -72,6 +72,16 @@ A professional full-stack authentication system with JWT tokens, built with Spri
    
    Backend will run on `http://localhost:8080`
 
+4. **(Optional) Enable Gemini AI**
+   - Create a Gemini API key in Google AI Studio.
+   - Put it in `backend/.env` (recommended) or your shell environment:
+     ```
+     GEMINI_API_KEY=your_api_key_here
+     ```
+   - The backend exposes:
+     - `POST /api/ai/generate` (body: `{ "prompt": "..." }`)
+     - `GET /api/ai/health`
+
 ### Frontend Setup
 
 1. **Install Dependencies**

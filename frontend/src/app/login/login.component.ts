@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { AuthService } from '../services/auth.service';
+import { AuthService, isProfileComplete } from '../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -43,7 +43,8 @@ export class LoginComponent {
     this.authService.login(this.loginForm.value).subscribe({
       next: (response) => {
         if (response.success) {
-          this.router.navigate(['/dashboard']);
+          const destination = isProfileComplete(response.user ?? null) ? '/dashboard' : '/profile-setup';
+          this.router.navigate([destination]);
         } else {
           this.errorMessage = response.message;
           this.loading = false;

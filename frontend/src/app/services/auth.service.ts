@@ -7,6 +7,23 @@ export interface User {
   username: string;
   email: string;
   createdAt: string;
+
+  currentWeightKg?: number | null;
+  goalWeightKg?: number | null;
+  heightCm?: number | null;
+  age?: number | null;
+  sex?: 'MALE' | 'FEMALE' | 'OTHER' | null;
+}
+
+export function isProfileComplete(user: User | null): boolean {
+  if (!user) return false;
+  return (
+    user.currentWeightKg != null &&
+    user.goalWeightKg != null &&
+    user.heightCm != null &&
+    user.age != null &&
+    user.sex != null
+  );
 }
 
 export interface AuthResponse {
@@ -42,13 +59,22 @@ export class AuthService {
     return userStr ? JSON.parse(userStr) : null;
   }
 
+  setCurrentUser(user: User | null): void {
+    if (user) {
+      localStorage.setItem('currentUser', JSON.stringify(user));
+      this.currentUserSubject.next(user);
+    } else {
+      localStorage.removeItem('currentUser');
+      this.currentUserSubject.next(null);
+    }
+  }
+
   login(credentials: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.API_URL}/login`, credentials).pipe(
       tap((response) => {
         if (response.success && response.user && response.token) {
-          localStorage.setItem('currentUser', JSON.stringify(response.user));
           localStorage.setItem('token', response.token);
-          this.currentUserSubject.next(response.user);
+          this.setCurrentUser(response.user);
         }
       })
     );
@@ -58,18 +84,16 @@ export class AuthService {
     return this.http.post<AuthResponse>(`${this.API_URL}/signup`, credentials).pipe(
       tap((response) => {
         if (response.success && response.user && response.token) {
-          localStorage.setItem('currentUser', JSON.stringify(response.user));
           localStorage.setItem('token', response.token);
-          this.currentUserSubject.next(response.user);
+          this.setCurrentUser(response.user);
         }
       })
     );
   }
 
   logout(): void {
-    localStorage.removeItem('currentUser');
     localStorage.removeItem('token');
-    this.currentUserSubject.next(null);
+    this.setCurrentUser(null);
   }
 
   getToken(): string | null {

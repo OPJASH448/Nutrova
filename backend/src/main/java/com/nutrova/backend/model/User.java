@@ -34,6 +34,13 @@ public class User {
     @NotBlank(message = "Password is required")
     @Size(min = 6, message = "Password must be at least 6 characters")
     private String password;
+
+    // Nutrition profile (optional until user completes profile setup)
+    private Double currentWeightKg;
+    private Double goalWeightKg;
+    private Integer heightCm;
+    private Integer age;
+    private Sex sex;
     
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -44,5 +51,11 @@ public class User {
         this.password = password;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+    }
+
+    public enum Sex {
+        MALE,
+        FEMALE,
+        OTHER
     }
 }

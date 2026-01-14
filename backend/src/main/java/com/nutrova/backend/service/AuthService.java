@@ -7,9 +7,11 @@ import com.nutrova.backend.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -20,20 +22,27 @@ public class AuthService {
     private final JwtUtil jwtUtil;
     
     public AuthResponse signup(SignupRequest request) {
+        String username = request.getUsername() == null ? "" : request.getUsername().trim();
+        String email = request.getEmail() == null ? "" : request.getEmail().trim().toLowerCase(Locale.ROOT);
+
+        if (!StringUtils.hasText(username) || !StringUtils.hasText(email)) {
+            return new AuthResponse("Username and email are required!", false);
+        }
+
         // Check if username already exists
-        if (userRepository.existsByUsername(request.getUsername())) {
+        if (userRepository.existsByUsernameIgnoreCase(username)) {
             return new AuthResponse("Username is already taken!", false);
         }
         
         // Check if email already exists
-        if (userRepository.existsByEmail(request.getEmail())) {
+        if (userRepository.existsByEmailIgnoreCase(email)) {
             return new AuthResponse("Email is already registered!", false);
         }
         
         // Create new user with hashed password
         User user = new User(
-            request.getUsername(),
-            request.getEmail(),
+            username,
+            email,
             passwordEncoder.encode(request.getPassword())
         );
         
@@ -55,11 +64,10 @@ public class AuthService {
     }
     
     public AuthResponse login(LoginRequest request) {
+        String identifier = request.getUsernameOrEmail() == null ? "" : request.getUsernameOrEmail().trim();
+
         // Find user by username or email
-        Optional<User> userOptional = userRepository.findByUsernameOrEmail(
-            request.getUsernameOrEmail(),
-            request.getUsernameOrEmail()
-        );
+        Optional<User> userOptional = userRepository.findByUsernameIgnoreCaseOrEmailIgnoreCase(identifier, identifier);
         
         if (userOptional.isEmpty()) {
             return new AuthResponse("Invalid username/email or password!", false);

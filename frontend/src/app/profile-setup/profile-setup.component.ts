@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterModule } from '@angular/router';
 import { AuthService, isProfileComplete } from '../services/auth.service';
 import { ProfileService, Sex } from '../services/profile.service';
+import { AiService } from '../services/ai.service';
 
 @Component({
   selector: 'app-profile-setup',
@@ -26,6 +27,7 @@ export class ProfileSetupComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private profileService: ProfileService,
+    private aiService: AiService,
     private authService: AuthService,
     private router: Router
   ) {
@@ -76,10 +78,36 @@ export class ProfileSetupComponent implements OnInit {
     this.loading = true;
     this.errorMessage = '';
 
-    this.profileService.updateMyProfile(this.form.value).subscribe({
-      next: () => {
-        this.loading = false;
-        this.router.navigate(['/dashboard']);
+    const payload = this.form.value;
+
+    this.profileService.updateMyProfile(payload).subscribe({
+      next: (updatedUser) => {
+        // Generate and cache AI plan (best-effort)
+        this.aiService
+          .nutritionPlan({
+            currentWeightKg: payload.currentWeightKg,
+            goalWeightKg: payload.goalWeightKg,
+            heightCm: payload.heightCm,
+            age: payload.age,
+            sex: payload.sex,
+          })
+          .subscribe({
+            next: (resp) => {
+              if (resp.success && resp.plan) {
+                localStorage.setItem('nutritionPlan', JSON.stringify(resp.plan));
+                localStorage.setItem('nutritionPlanUserId', updatedUser.id);
+                localStorage.setItem('nutritionPlanGeneratedAt', new Date().toISOString());
+              }
+
+              this.loading = false;
+              this.router.navigate(['/dashboard']);
+            },
+            error: () => {
+              // Still continue even if AI fails.
+              this.loading = false;
+              this.router.navigate(['/dashboard']);
+            },
+          });
       },
       error: (error) => {
         this.errorMessage = error.error?.message || 'Could not save your profile. Please try again.';
